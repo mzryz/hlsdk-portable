@@ -4,6 +4,10 @@
 #include <time.h>
 #include "app.h"
 
+#if !defined( CLOCK_MONOTONIC ) && defined( CLOCK_SGI_CYCLE )
+#define CLOCK_MONOTONIC CLOCK_SGI_CYCLE // IRIX
+#endif
+
 using namespace vgui;
 
 void App::internalSetMouseArena(int, int, int, int, bool)
