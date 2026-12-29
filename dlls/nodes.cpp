@@ -2064,6 +2064,8 @@ void CTestHull::BuildNodeGraph( void )
 
 #if _MSC_VER
 #define SIZET_FMT "%Iu"
+#elif defined( __sgi )
+#define SIZET_FMT "%u" // IRIX does not know %zu and prints megabytes of blanks
 #else
 #define SIZET_FMT "%zu"
 #endif

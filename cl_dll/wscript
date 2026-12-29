@@ -82,6 +82,9 @@ def build(bld):
 	if 'HAVE_STRLCAT=1' not in defines:
 		source += bld.path.parent.ant_glob('external/openbsd/strlcat.c')
 
+	if bld.env.DEST_OS == 'irix':
+		source += bld.path.parent.ant_glob('public/irix_printf.c')
+
 	if bld.env.USE_STATIC_FREEVGUI:
 		defines += ['INTERNAL_VGUI_SUPPORT']
 
