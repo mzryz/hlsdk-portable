@@ -185,7 +185,9 @@ void Font::init( const char *newName, void *pFileData, int fileDataLen, int tall
 			id = staticFontId++;
 		}
 	}
-	else
+
+	// also when the file could not be loaded
+	if( !impl )
 	{
 		for( int i = 0; i < staticFontPlatDar.getCount(); i++ )
 		{

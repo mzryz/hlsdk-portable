@@ -88,6 +88,23 @@ char DataInputStream::readChar( bool &success )
 	return false;
 }
 
+// the streams hold little-endian numbers
+template <typename T>
+static T FromLittleEndian( T value )
+{
+#if defined( __BYTE_ORDER__ ) && __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
+	unsigned char *b = (unsigned char *)&value;
+
+	for( size_t i = 0; i < sizeof( value ) / 2; i++ )
+	{
+		unsigned char tmp = b[i];
+		b[i] = b[sizeof( value ) - 1 - i];
+		b[sizeof( value ) - 1 - i] = tmp;
+	}
+#endif
+	return value;
+}
+
 unsigned short DataInputStream::readUShort( bool &success )
 {
 	unsigned short ret = 0;
@@ -96,7 +113,7 @@ unsigned short DataInputStream::readUShort( bool &success )
 		stream->readUChar( (unsigned char *)( &ret ), sizeof( ret ), success );
 	else success = false;
 
-	return ret;
+	return FromLittleEndian( ret );
 }
 
 short int DataInputStream::readShort( bool &success )
@@ -107,7 +124,7 @@ short int DataInputStream::readShort( bool &success )
 		stream->readUChar( (unsigned char *)( &ret ), sizeof( ret ), success );
 	else success = false;
 
-	return ret;
+	return FromLittleEndian( ret );
 }
 
 int DataInputStream::readInt( bool &success )
@@ -118,7 +135,7 @@ int DataInputStream::readInt( bool &success )
 		stream->readUChar( (unsigned char *)( &ret ), sizeof( ret ), success );
 	else success = false;
 
-	return ret;
+	return FromLittleEndian( ret );
 }
 
 unsigned int DataInputStream::readUInt( bool &success )
@@ -129,7 +146,7 @@ unsigned int DataInputStream::readUInt( bool &success )
 		stream->readUChar( (unsigned char *)( &ret ), sizeof( ret ), success );
 	else success = false;
 
-	return ret;
+	return FromLittleEndian( ret );
 }
 
 long int DataInputStream::readLong( bool &success )
@@ -140,7 +157,7 @@ long int DataInputStream::readLong( bool &success )
 		stream->readUChar( (unsigned char *)( &ret ), sizeof( ret ), success );
 	else success = false;
 
-	return ret;
+	return FromLittleEndian( ret );
 }
 
 unsigned long DataInputStream::readULong( bool &success )
@@ -151,7 +168,7 @@ unsigned long DataInputStream::readULong( bool &success )
 		stream->readUChar( (unsigned char *)( &ret ), sizeof( ret ), success );
 	else success = false;
 
-	return ret;
+	return FromLittleEndian( ret );
 }
 
 float DataInputStream::readFloat( bool &success )
@@ -162,7 +179,7 @@ float DataInputStream::readFloat( bool &success )
 		stream->readUChar( (unsigned char *)( &ret ), sizeof( ret ), success );
 	else success = false;
 
-	return ret;
+	return FromLittleEndian( ret );
 }
 
 double DataInputStream::readDouble( bool &success )
@@ -173,7 +190,7 @@ double DataInputStream::readDouble( bool &success )
 		stream->readUChar( (unsigned char *)( &ret ), sizeof( ret ), success );
 	else success = false;
 
-	return ret;
+	return FromLittleEndian( ret );
 }
 
 void DataInputStream::readLine( char *str, int count, bool &success )

@@ -4,6 +4,14 @@
 #include "fileimage.h"
 #include "vgui_internal.h"
 
+// TGA is little-endian, this converts either way
+static uint16_t LittleShort( uint16_t v )
+{
+	const uint8_t *b = (const uint8_t *)&v;
+
+	return (uint16_t)( b[0] | ( b[1] << 8 ));
+}
+
 bool Load32BitTGA( FileImageStream *fp, FileImage *image )
 {
 	TGAFileHeader hdr;
@@ -23,8 +31,8 @@ bool Load32BitTGA( FileImageStream *fp, FileImage *image )
 	if( fp->ErrorStatus())
 		return false;
 
-	image->m_Width = hdr.m_Width;
-	image->m_Height = hdr.m_Height;
+	image->m_Width = LittleShort( hdr.m_Width );
+	image->m_Height = LittleShort( hdr.m_Height );
 	image->m_pData = new unsigned char[image->m_Width * image->m_Height * 4];
 	if( !image->m_pData )
 		return false;
@@ -94,8 +102,8 @@ void Save32BitTGA( FileHandle_t fp, FileImage *image )
 
 	hdr.m_PixelDepth = 32;
 	hdr.m_ImageType = 10;
-	hdr.m_Width = image->m_Width;
-	hdr.m_Height = image->m_Height;
+	hdr.m_Width = LittleShort( image->m_Width );
+	hdr.m_Height = LittleShort( image->m_Height );
 
 	fwrite( &hdr, 1, sizeof( hdr ), (FILE *)fp );
 
