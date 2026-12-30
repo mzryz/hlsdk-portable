@@ -1,3 +1,4 @@
 [submodule "freevgui"]
 	path = freevgui
-	url = https://github.com/FWGS/freevgui.git
+	url = https://github.com/mzryz/hlsdk-portable
+	branch = irix-freevgui

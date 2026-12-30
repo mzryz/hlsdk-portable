@@ -1,3 +1,7 @@
+> **This is the game code of the [Half-Life port for SGI IRIX](https://github.com/mzryz/xash3d-fwgs)**, in the branch
+> `irix`. How to install and build it is described there, and problems with it belong
+> [there](https://github.com/mzryz/xash3d-fwgs/issues) too, not to the project it was forked from.
+
 # Half-Life SDK for GoldSource and Xash3D [![Build Status](https://github.com/FWGS/hlsdk-portable/actions/workflows/build.yml/badge.svg?branch=master)](https://github.com/FWGS/hlsdk-portable/actions/workflows/build.yml) [![Windows Build Status](https://ci.appveyor.com/api/projects/status/github/FWGS/hlsdk-portable?svg=true)](https://ci.appveyor.com/project/a1batross/hlsdk-portable)
 
 Half-Life SDK for GoldSource & Xash3D with some bugfixes.
