@@ -618,6 +618,7 @@ public:
 	entvars_t *m_pevCurrentTarget;
 	int m_sounds;
 	BOOL m_activated;
+	float m_flMoveEnd;	// when current move should be over, 0 if train was not moving
 };
 
 LINK_ENTITY_TO_CLASS( func_train, CFuncTrain )
@@ -627,6 +628,7 @@ TYPEDESCRIPTION	CFuncTrain::m_SaveData[] =
 	DEFINE_FIELD( CFuncTrain, m_sounds, FIELD_INTEGER ),
 	DEFINE_FIELD( CFuncTrain, m_pevCurrentTarget, FIELD_EVARS ),
 	DEFINE_FIELD( CFuncTrain, m_activated, FIELD_BOOLEAN ),
+	DEFINE_FIELD( CFuncTrain, m_flMoveEnd, FIELD_TIME ),
 };
 
 IMPLEMENT_SAVERESTORE( CFuncTrain, CBasePlatTrain )
@@ -654,6 +656,8 @@ void CFuncTrain::Blocked( CBaseEntity *pOther )
 
 void CFuncTrain::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value )
 {
+	m_flMoveEnd = 0;
+
 	if( pev->spawnflags & SF_TRAIN_WAIT_RETRIGGER )
 	{
 		// Move toward my target
@@ -694,6 +698,7 @@ void CFuncTrain::Wait( void )
 		if( pev->noiseStopMoving )
 			EMIT_SOUND( ENT( pev ), CHAN_VOICE, STRING( pev->noiseStopMoving ), m_volume, ATTN_NORM );
 		pev->nextthink = 0;
+		m_flMoveEnd = 0;
 		return;
 	}
 
@@ -702,6 +707,7 @@ void CFuncTrain::Wait( void )
 	{
 		// -1 wait will wait forever!		
 		pev->nextthink = pev->ltime + m_flWait;
+		m_flMoveEnd = 0;
 		if( pev->noiseMovement )
 			STOP_SOUND( edict(), CHAN_STATIC, STRING( pev->noiseMovement ) );
 		if( pev->noiseStopMoving )
@@ -772,7 +778,22 @@ void CFuncTrain::Next( void )
 
 		ClearBits( pev->effects, EF_NOINTERP );
 		SetMoveDone( &CFuncTrain::Wait );
-		LinearMove( pTarg->pev->origin - ( pev->mins + pev->maxs ) * 0.5f, pev->speed );
+
+		// The rest of the frame is lost when a train arrives at a corner. If it didn't stop there,
+		// make up for it in this move, otherwise trains that should move together drift apart,
+		// the lower the framerate the faster (see lightning around the pump in c0a0c)
+		const Vector vecDest = pTarg->pev->origin - ( pev->mins + pev->maxs ) * 0.5f;
+		float flTravelTime = ( vecDest - pev->origin ).Length() / pev->speed;
+		float flLate = gpGlobals->time - m_flMoveEnd;
+
+		if( m_flMoveEnd == 0 || flLate < 0.0f || flLate > 0.1f || flLate > flTravelTime * 0.5f )
+			flLate = 0.0f;
+
+		m_flMoveEnd = gpGlobals->time - flLate + flTravelTime;
+
+		if( flLate > 0.0f )
+			LinearMove( vecDest, pev->speed * flTravelTime / ( flTravelTime - flLate ));
+		else LinearMove( vecDest, pev->speed );
 	}
 }
 
